@@ -2,7 +2,7 @@
 
 # Claude Code statusline — three lines:
 #   1. project/dir [branch] | +added/-removed | ↑ahead↓behind
-#   2. model | $cost
+#   2. model | effort | $cost
 #   3. CTX % | 5h: % (reset) | 7d: % (reset)
 
 exec 2>/dev/null
@@ -25,11 +25,12 @@ parsed=$(printf '%s' "${input}" | jq -r --arg us "${US}" '[
   (.rate_limits.seven_day.resets_at // ""),
   (.cost.total_lines_added // 0),
   (.cost.total_lines_removed // 0),
-  (.cost.total_cost_usd // 0)
+  (.cost.total_cost_usd // 0),
+  (.effort.level // "")
 
 ] | map(tostring) | join($us)')
 
-IFS="${US}" read -r model cwd used_tokens window_size five_pct five_reset seven_pct seven_reset lines_added lines_removed cost_usd <<EOF
+IFS="${US}" read -r model cwd used_tokens window_size five_pct five_reset seven_pct seven_reset lines_added lines_removed cost_usd effort <<EOF
 ${parsed}
 EOF
 
@@ -42,6 +43,7 @@ BLUE="\033[94m"
 MAGENTA="\033[95m"
 CYAN="\033[96m"
 WHITE="\033[97m"
+ORANGE="\033[38;5;208m"
 
 # Compute once, reused by format_reset
 now=$(date +%s)
@@ -146,6 +148,18 @@ if [[ -n "${cost_usd}" ]]; then
   [[ "${cost_str}" != "0.00" ]] && cost_part="${DIM}\$${RESET}${YELLOW}${cost_str}${RESET}"
 fi
 
+# Effort level, colored like the /effort picker (max is a static orange, not rainbow)
+effort_part=""
+case "${effort}" in
+  low)    effort_part="${YELLOW}${effort}${RESET}" ;;
+  medium) effort_part="${GREEN}${effort}${RESET}" ;;
+  high)   effort_part="${BLUE}${effort}${RESET}" ;;
+  xhigh)  effort_part="${MAGENTA}${effort}${RESET}" ;;
+  max)    effort_part="${ORANGE}${effort}${RESET}" ;;
+  "")     ;;
+  *)      effort_part="${DIM}${effort}${RESET}" ;;
+esac
+
 SEP="${DIM}|${RESET}"
 
 # Join non-empty args with SEP; prints nothing if all empty
@@ -166,8 +180,8 @@ fi
 
 # Line 1 — location [branch] | +/- | ↑↓
 line1=$(join_parts "${loc_part}" "${lines_part}" "${git_track}")
-# Line 2 — model | $cost
-line2=$(join_parts "${WHITE}${model}${RESET}" "${cost_part}")
+# Line 2 — model | effort | $cost
+line2=$(join_parts "${WHITE}${model}${RESET}" "${effort_part}" "${cost_part}")
 # Line 3 — CTX | 5h | 7d
 line3=$(join_parts "${context_part}" "${five_part}" "${seven_part}")
 
