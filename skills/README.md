@@ -64,3 +64,11 @@ Infers the stack from the codebase, asks only what it can't determine, then outp
 ```
 /estimate [app or stack description]
 ```
+
+## [`code-review`](./code-review/) — diff and MR review
+
+Multi-angle code review for branch diffs and MRs (intended for Antigravity; not linked into Claude Code to avoid colliding with its built-in command). Runs independent passes for correctness/contracts, security/reliability/performance, and project rules/tests, verifies every claim against the actual code at `HEAD` and base, and filters out anything under an 80/100 confidence gate. Reports only, never edits files.
+
+```
+/code-review [optional: high | base ref]
+```
