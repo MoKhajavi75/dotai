@@ -72,3 +72,11 @@ Multi-angle code review for branch diffs and MRs (intended for Antigravity; not 
 ```
 /code-review [optional: high | base ref]
 ```
+
+## [`simplify`](./simplify/) — behavior-preserving cleanup
+
+Simplifies recently changed code for reuse, clarity, and efficiency without changing what it does (intended for Antigravity; not linked into Claude Code). Scoped strictly to the current diff, favors explicit readability over clever one-liners, and runs repo checks after editing. Supports a read-only `report` mode for reviewing someone else's MR.
+
+```
+/simplify [optional: report | base ref | path]
+```
