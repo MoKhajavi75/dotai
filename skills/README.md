@@ -80,3 +80,11 @@ Simplifies recently changed code for reuse, clarity, and efficiency without chan
 ```
 /simplify [optional: report | base ref | path]
 ```
+
+## [`agents-md`](./agents-md/) — project agent rules
+
+Creates, audits, trims, or migrates project instructions into a clean `AGENTS.md` as the single vendor-neutral source of truth. Consolidates `CLAUDE.md`, `GEMINI.md`, Cursor, Copilot, Windsurf, Cline, and other agent rule files, verifies every claim against live code, strips git-history prose, and scales by byte size: one self-contained file for small repos, or a compact `<24 KB` router with on-demand `docs/agents/*.md` domain docs for large ones.
+
+```
+/agents-md [optional: init | audit | migrate | path]
+```
